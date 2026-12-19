@@ -1,116 +1,95 @@
-/* ===== DATA: edit bagian ini saja ===== */
-const tools = ['HTML','CSS','JavaScript','PHP','Java','SQL (Oracle APEX)','Godot','Git & GitHub','VS Code'];
-// progress 0-100. link: URL repo/demo, boleh kosong.
-const projects = [
-  { title:'Operation Ancient Seal', tags:'Game Godot', progress:40, link:'' },
-  { title:'Oracle Baseball League', tags:'Basis data, JOIN di Oracle APEX', progress:100, link:'' },
-  { title:'Latihan Web PHP', tags:'Array asosiatif dan CSS media query', progress:70, link:'' }
-];
-// Tambah sertifikat: taruh gambar di folder "sertifikat/", lalu isi baris seperti contoh.
-const certificates = [
-  { title:'Database Foundations (English)', issuer:'Oracle Academy, SMKN 4 Bandung, 30 Nov 2026', file:'oracle-database-foundations.jpg' },
-  // { title:'Nama Sertifikat', issuer:'Penerbit, 2026', file:'sertifikat/nama-file.jpg' },
-];
-const MIN_CERT_SLOTS = 3;
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Portofolio Muhammad Kevin Nofandha, siswa RPL dan junior web developer dari Bandung."
+    />
+    <meta name="theme-color" content="#050510" />
+    <title>Kevin Nofandha | Portofolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Figtree:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <nav aria-label="Navigasi">
+      <a href="#home" class="on">Beranda</a><a href="#alat">Skill</a><a href="#proyek">Proyek</a
+      ><a href="#sertifikat">Sertifikat</a><a href="#kontak">Kontak</a>
+    </nav>
+    <div class="wrap">
+      <header class="hero" id="home">
+        <p class="hi">Halo, saya</p>
+        <h1>Muhammad Kevin Nofandha</h1>
+        <p class="role">Junior web developer dan siswa RPL</p>
+        <p>
+          Siswa XI RPL 3 dari Bandung. Saya belajar membuat website yang cepat, responsif, dan
+          nyaman dipakai.
+        </p>
+        <div class="btns">
+          <a class="btn" href="#proyek">Lihat proyek</a
+          ><a class="btn alt" href="#kontak">Hubungi saya</a>
+        </div>
+        <div class="stats">
+          <div><b id="sProj">0</b><span>Proyek</span></div>
+          <div><b id="sTool">0</b><span>Skill &amp; teknologi</span></div>
+          <div><b id="sCert">0</b><span>Sertifikat</span></div>
+        </div>
+      </header>
 
-/* ===== Render ===== */
-const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const mk = (t, cls, html) => { const n = document.createElement(t); if (cls) n.className = cls; if (html) n.innerHTML = html; return n; };
+      <section id="alat">
+        <h2>Skill &amp; teknologi</h2>
+        <p class="sub">Yang sedang dipelajari dan dipakai di proyek.</p>
+        <div class="chips" id="tools"></div>
+      </section>
+      <section id="proyek">
+        <h2>Proyek</h2>
+        <p class="sub">Progres tiap proyek diperbarui di <code>script.js</code>.</p>
+        <div class="grid" id="projects"></div>
+      </section>
+      <section id="sertifikat">
+        <h2>Sertifikat</h2>
+        <p class="sub">Klik sertifikat untuk memperbesar.</p>
+        <div class="grid" id="certs"></div>
+      </section>
 
-tools.forEach((t) => $('tools').append(mk('span', '', esc(t))));
-$('sProj').textContent = projects.length; $('sTool').textContent = tools.length; $('sCert').textContent = certificates.length;
+      <div class="contact" id="kontak">
+        <h2>Yuk, bikin sesuatu bareng.</h2>
+        <p>Terbuka untuk belajar bareng, kolaborasi, dan proyek website sederhana.</p>
+        <div class="btns">
+          <a class="btn" href="mailto:emailkamu@example.com">Kirim email</a>
+          <a
+            class="btn alt"
+            href="https://github.com/kevinnofandha"
+            target="_blank"
+            rel="noreferrer"
+            >GitHub</a
+          >
+          <a
+            class="btn alt"
+            href="https://www.instagram.com/kevvyn.wzll/"
+            target="_blank"
+            rel="noreferrer"
+            >Instagram</a
+          >
+        </div>
+      </div>
+      <footer>
+        <span>&copy; <span id="year"></span> Muhammad Kevin Nofandha</span
+        ><a href="#home">Ke atas</a>
+      </footer>
+    </div>
+    <div class="lightbox" id="lightbox" hidden>
+      <button aria-label="Tutup">&times;</button><img alt="" />
+    </div>
 
-const bars = [];
-projects.forEach((p) => {
-  const done = p.progress >= 100;
-  const c = mk('article', 'card',
-    `<span class="badge ${done ? 'done' : ''}">${done ? 'Selesai' : 'Dalam proses'}</span>
-     <h3>${esc(p.title)}</h3><p class="tag">${esc(p.tags)}</p>
-     <div class="pct"><span>Progres</span><span>${p.progress}%</span></div>
-     <div class="bar" role="progressbar" aria-valuenow="${p.progress}" aria-valuemin="0" aria-valuemax="100"><span></span></div>` +
-    (p.link ? `<a href="${esc(p.link)}" target="_blank" rel="noreferrer"><b>Lihat proyek</b></a>` : ''));
-  bars.push([c.querySelector('.bar span'), p.progress, c]);
-  $('projects').append(c);
-});
-
-const lb = $('lightbox');
-certificates.forEach((c) => {
-  const b = mk('button', 'cert filled', `<img src="${esc(c.file)}" alt="${esc(c.title)}"><span class="cap">${esc(c.title)}<br>${esc(c.issuer || '')}</span>`);
-  b.addEventListener('click', () => { lb.querySelector('img').src = c.file; lb.hidden = false; });
-  $('certs').append(b);
-});
-for (let i = certificates.length; i < MIN_CERT_SLOTS; i++) {
-  $('certs').append(mk('div', 'cert', '<strong>Coming soon</strong><span>Sertifikat akan ditambahkan di sini</span>'));
-}
-lb.addEventListener('click', () => (lb.hidden = true));
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') lb.hidden = true; });
-
-const fill = (b) => (b[0].style.width = b[1] + '%');
-if ('IntersectionObserver' in window) {
-  const io = new IntersectionObserver((es) => es.forEach((e) => {
-    if (e.isIntersecting) { fill(bars.find((b) => b[2] === e.target)); io.unobserve(e.target); }
-  }), { threshold: 0.4 });
-  bars.forEach((b) => io.observe(b[2]));
-} else bars.forEach(fill);
-
-const links = [...document.querySelectorAll('nav a')];
-const spy = new IntersectionObserver((es) => es.forEach((e) => {
-  if (e.isIntersecting) links.forEach((a) => a.classList.toggle('on', a.hash === '#' + e.target.id));
-}), { rootMargin: '-45% 0px -50% 0px' });
-['home', 'alat', 'proyek', 'sertifikat', 'kontak'].forEach((id) => spy.observe($(id)));
-$('year').textContent = new Date().getFullYear();
-
-/* ===== Latar 3D: bentuk wireframe + partikel, mengikuti kursor ===== */
-(function () {
-  if (!window.THREE) return;
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const cv = $('gl');
-  const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
-  r.setPixelRatio(Math.min(devicePixelRatio, 2));
-  const scene = new THREE.Scene();
-  const cam = new THREE.PerspectiveCamera(55, 1, 0.1, 100);
-  cam.position.z = 7;
-  /* Tumpukan lapisan aplikasi (UI, logika, data) + tag bahasa/tools yang mengorbit */
-  const knot = new THREE.Group();
-  [0x5ef2ff, 0x8a5cff, 0x5ef2ff].forEach((c, i) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.28, 3.2, 4, 1, 4),
-      new THREE.MeshBasicMaterial({ color: c, wireframe: true, transparent: true, opacity: 0.5 }));
-    m.position.y = (i - 1) * 0.95;
-    knot.add(m);
-  });
-  ['</>', '{ }', 'JS', 'SQL', 'PHP', 'Git', 'Java', '( )'].forEach((txt, i, arr) => {
-    const tc = document.createElement('canvas'); tc.width = 256; tc.height = 128;
-    const x = tc.getContext('2d');
-    x.fillStyle = 'rgba(138,92,255,.28)'; x.fillRect(8, 8, 240, 112);
-    x.strokeStyle = '#5ef2ff'; x.lineWidth = 4; x.strokeRect(8, 8, 240, 112);
-    x.fillStyle = '#eceefb'; x.font = '700 56px Sora, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, 128, 66);
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(tc), transparent: true }));
-    const a = (i / arr.length) * Math.PI * 2;
-    s.scale.set(1.1, 0.55, 1);
-    s.position.set(Math.cos(a) * 2.6, Math.sin(i * 1.7) * 1.4, Math.sin(a) * 2.6);
-    knot.add(s);
-  });
-  knot.rotation.x = 0.35;
-  scene.add(knot);
-  const n = 700, pos = new Float32Array(n * 3);
-  for (let i = 0; i < n * 3; i++) pos[i] = (Math.random() - 0.5) * 22;
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const pts = new THREE.Points(g, new THREE.PointsMaterial({ color: 0x5ef2ff, size: 0.04, transparent: true, opacity: 0.8 }));
-  scene.add(pts);
-  let mx = 0, my = 0;
-  addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; });
-  function size() {
-    r.setSize(innerWidth, innerHeight, false);
-    cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix();
-    knot.position.x = innerWidth > 860 ? 3.2 : 0;
-  }
-  addEventListener('resize', size); size();
-  (function loop(t) {
-    if (!still) { knot.rotation.x = 0.35 + my * 0.4; knot.rotation.y = t * 0.0002 + mx; pts.rotation.y = t * 0.00002 + mx * 0.3; }
-    knot.position.y = -scrollY * 0.0012;
-    r.render(scene, cam);
-    requestAnimationFrame(loop);
-  })(0);
-})();
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
