@@ -8,7 +8,7 @@ const projects = [
 ];
 // Tambah sertifikat: taruh gambar di folder "sertifikat/", lalu isi baris seperti contoh.
 const certificates = [
-  { title:'Database Foundations (English)', issuer:'Oracle Academy, SMKN 4 Bandung, 30 Nov 2026', file:'sertifikat/oracle-database-foundations.jpg' },
+  { title:'Database Foundations (English)', issuer:'Oracle Academy, SMKN 4 Bandung, 30 Nov 2026', file:'oracle-database-foundations.jpg' },
   // { title:'Nama Sertifikat', issuer:'Penerbit, 2026', file:'sertifikat/nama-file.jpg' },
 ];
 const MIN_CERT_SLOTS = 3;
