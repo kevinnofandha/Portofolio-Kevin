@@ -194,7 +194,7 @@ code {
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
   gap: 16px;
 }
 .card {
@@ -312,7 +312,7 @@ code {
 }
 footer {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   flex-wrap: wrap;
   gap: 1rem;
   padding: 1rem 0 2rem;
@@ -353,4 +353,22 @@ footer {
   html {
     scroll-behavior: auto;
   }
+}
+.card.empty {
+  background: none;
+  border: 1.5px dashed var(--bd);
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  color: var(--mute);
+}
+.card.empty strong {
+  font:
+    800 1.6rem Sora,
+    sans-serif;
+  color: var(--ink);
+}
+.card.empty:hover {
+  transform: none;
+  border-color: var(--bd);
 }
