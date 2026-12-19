@@ -1,95 +1,239 @@
-<!doctype html>
-<html lang="id">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta
-      name="description"
-      content="Portofolio Muhammad Kevin Nofandha, siswa RPL dan junior web developer dari Bandung."
-    />
-    <meta name="theme-color" content="#050510" />
-    <title>Kevin Nofandha | Portofolio</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Figtree:wght@400;600&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <canvas id="gl" aria-hidden="true"></canvas>
-    <nav aria-label="Navigasi">
-      <a href="#home" class="on">Beranda</a><a href="#alat">Skill</a><a href="#proyek">Proyek</a
-      ><a href="#sertifikat">Sertifikat</a><a href="#kontak">Kontak</a>
-    </nav>
-    <div class="wrap">
-      <header class="hero" id="home">
-        <p class="hi">Halo, saya</p>
-        <h1>Muhammad Kevin Nofandha</h1>
-        <p class="role">Junior web developer dan siswa RPL</p>
-        <p>
-          Siswa XI RPL 3 dari Bandung. Saya belajar membuat website yang cepat, responsif, dan
-          nyaman dipakai.
-        </p>
-        <div class="btns">
-          <a class="btn" href="#proyek">Lihat proyek</a
-          ><a class="btn alt" href="#kontak">Hubungi saya</a>
-        </div>
-        <div class="stats">
-          <div><b id="sProj">0</b><span>Proyek</span></div>
-          <div><b id="sTool">0</b><span>Skill &amp; teknologi</span></div>
-          <div><b id="sCert">0</b><span>Sertifikat</span></div>
-        </div>
-      </header>
+const skills = [
+  "HTML",
+  "CSS",
+  "JavaScript",
+  "PHP",
+  "Java",
+  "SQL (Oracle APEX)",
+  "Godot",
+  "Git & GitHub",
+  "VS Code",
+];
 
-      <section id="alat">
-        <h2>Skill &amp; teknologi</h2>
-        <p class="sub">Yang sedang dipelajari dan dipakai di proyek.</p>
-        <div class="chips" id="tools"></div>
-      </section>
-      <section id="proyek">
-        <h2>Proyek</h2>
-        <p class="sub">Progres tiap proyek diperbarui di <code>script.js</code>.</p>
-        <div class="grid" id="projects"></div>
-      </section>
-      <section id="sertifikat">
-        <h2>Sertifikat</h2>
-        <p class="sub">Klik sertifikat untuk memperbesar.</p>
-        <div class="grid" id="certs"></div>
-      </section>
+// progress: 0-100
+const projects = [
+  { title: "Operation Ancient Seal", tags: "Game Godot", progress: 40, link: "" },
+  {
+    title: "Oracle Baseball League",
+    tags: "Basis data, JOIN di Oracle APEX",
+    progress: 100,
+    link: "",
+  },
+  { title: "Latihan Web PHP", tags: "Array asosiatif dan CSS media query", progress: 70, link: "" },
+];
 
-      <div class="contact" id="kontak">
-        <h2>Yuk, bikin sesuatu bareng.</h2>
-        <p>Terbuka untuk belajar bareng, kolaborasi, dan proyek website sederhana.</p>
-        <div class="btns">
-          <a class="btn" href="mailto:emailkamu@example.com">Kirim email</a>
-          <a
-            class="btn alt"
-            href="https://github.com/kevinnofandha"
-            target="_blank"
-            rel="noreferrer"
-            >GitHub</a
-          >
-          <a
-            class="btn alt"
-            href="https://www.instagram.com/kevvyn.wzll/"
-            target="_blank"
-            rel="noreferrer"
-            >Instagram</a
-          >
-        </div>
-      </div>
-      <footer>
-        <span>&copy; <span id="year"></span> Muhammad Kevin Nofandha</span
-        ><a href="#home">Ke atas</a>
-      </footer>
-    </div>
-    <div class="lightbox" id="lightbox" hidden>
-      <button aria-label="Tutup">&times;</button><img alt="" />
-    </div>
+const certificates = [
+  {
+    title: "Database Foundations (English)",
+    issuer: "Oracle Academy, SMKN 4 Bandung, 30 Nov 2026",
+    file: "oracle-database-foundations.jpg",
+  },
+];
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="script.js"></script>
-  </body>
-</html>
+const MIN_CERT_SLOTS = 3;
+
+const byId = (id) => document.getElementById(id);
+
+const createEl = (tag, className, html) => {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (html) el.innerHTML = html;
+  return el;
+};
+
+const escapeHtml = (text) =>
+  String(text).replace(
+    /[&<>"]/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+  );
+
+skills.forEach((skill) => byId("tools").append(createEl("span", "", escapeHtml(skill))));
+
+byId("sProj").textContent = projects.length;
+byId("sTool").textContent = skills.length;
+byId("sCert").textContent = certificates.length;
+
+const progressBars = [];
+
+projects.forEach((project) => {
+  const done = project.progress >= 100;
+  const card = createEl(
+    "article",
+    "card",
+    `<span class="badge ${done ? "done" : ""}">${done ? "Selesai" : "Dalam proses"}</span>
+     <h3>${escapeHtml(project.title)}</h3>
+     <p class="tag">${escapeHtml(project.tags)}</p>
+     <div class="pct"><span>Progres</span><span>${project.progress}%</span></div>
+     <div class="bar" role="progressbar" aria-valuenow="${project.progress}" aria-valuemin="0" aria-valuemax="100"><span></span></div>` +
+      (project.link
+        ? `<a href="${escapeHtml(project.link)}" target="_blank" rel="noreferrer"><b>Lihat proyek</b></a>`
+        : ""),
+  );
+  progressBars.push({ fill: card.querySelector(".bar span"), value: project.progress, card });
+  byId("projects").append(card);
+});
+
+const lightbox = byId("lightbox");
+
+certificates.forEach((cert) => {
+  const button = createEl(
+    "button",
+    "cert filled",
+    `<img src="${escapeHtml(cert.file)}" alt="${escapeHtml(cert.title)}">
+     <span class="cap">${escapeHtml(cert.title)}<br>${escapeHtml(cert.issuer || "")}</span>`,
+  );
+  button.addEventListener("click", () => {
+    lightbox.querySelector("img").src = cert.file;
+    lightbox.hidden = false;
+  });
+  byId("certs").append(button);
+});
+
+for (let i = certificates.length; i < MIN_CERT_SLOTS; i++) {
+  byId("certs").append(
+    createEl(
+      "div",
+      "cert",
+      "<strong>Coming soon</strong><span>Sertifikat akan ditambahkan di sini</span>",
+    ),
+  );
+}
+
+lightbox.addEventListener("click", () => (lightbox.hidden = true));
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") lightbox.hidden = true;
+});
+
+const fillBar = (bar) => (bar.fill.style.width = bar.value + "%");
+
+if ("IntersectionObserver" in window) {
+  const barObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        fillBar(progressBars.find((bar) => bar.card === entry.target));
+        barObserver.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.4 },
+  );
+  progressBars.forEach((bar) => barObserver.observe(bar.card));
+} else {
+  progressBars.forEach(fillBar);
+}
+
+const navLinks = [...document.querySelectorAll("nav a")];
+
+const sectionObserver = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      navLinks.forEach((link) => link.classList.toggle("on", link.hash === "#" + entry.target.id));
+    });
+  },
+  { rootMargin: "-45% 0px -50% 0px" },
+);
+
+["home", "alat", "proyek", "sertifikat", "kontak"].forEach((id) =>
+  sectionObserver.observe(byId(id)),
+);
+
+byId("year").textContent = new Date().getFullYear();
+
+(function initScene() {
+  if (!window.THREE) return;
+
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const renderer = new THREE.WebGLRenderer({ canvas: byId("gl"), antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 100);
+  camera.position.z = 7;
+
+  const stack = new THREE.Group();
+
+  [0x5ef2ff, 0x8a5cff, 0x5ef2ff].forEach((color, i) => {
+    const layer = new THREE.Mesh(
+      new THREE.BoxGeometry(3.2, 0.28, 3.2, 4, 1, 4),
+      new THREE.MeshBasicMaterial({ color, wireframe: true, transparent: true, opacity: 0.5 }),
+    );
+    layer.position.y = (i - 1) * 0.95;
+    stack.add(layer);
+  });
+
+  const labels = ["</>", "{ }", "JS", "SQL", "PHP", "Git", "Java", "( )"];
+
+  labels.forEach((text, i) => {
+    const tagCanvas = document.createElement("canvas");
+    tagCanvas.width = 256;
+    tagCanvas.height = 128;
+
+    const ctx = tagCanvas.getContext("2d");
+    ctx.fillStyle = "rgba(138, 92, 255, 0.28)";
+    ctx.fillRect(8, 8, 240, 112);
+    ctx.strokeStyle = "#5ef2ff";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(8, 8, 240, 112);
+    ctx.fillStyle = "#eceefb";
+    ctx.font = "700 56px Sora, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, 128, 66);
+
+    const tag = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(tagCanvas), transparent: true }),
+    );
+    const angle = (i / labels.length) * Math.PI * 2;
+    tag.scale.set(1.1, 0.55, 1);
+    tag.position.set(Math.cos(angle) * 2.6, Math.sin(i * 1.7) * 1.4, Math.sin(angle) * 2.6);
+    stack.add(tag);
+  });
+
+  stack.rotation.x = 0.35;
+  scene.add(stack);
+
+  const dotCount = 700;
+  const positions = new Float32Array(dotCount * 3);
+  for (let i = 0; i < positions.length; i++) positions[i] = (Math.random() - 0.5) * 22;
+
+  const dotGeometry = new THREE.BufferGeometry();
+  dotGeometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+
+  const dots = new THREE.Points(
+    dotGeometry,
+    new THREE.PointsMaterial({ color: 0x5ef2ff, size: 0.04, transparent: true, opacity: 0.8 }),
+  );
+  scene.add(dots);
+
+  let mouseX = 0;
+  let mouseY = 0;
+
+  addEventListener("pointermove", (e) => {
+    mouseX = e.clientX / innerWidth - 0.5;
+    mouseY = e.clientY / innerHeight - 0.5;
+  });
+
+  function resize() {
+    renderer.setSize(innerWidth, innerHeight, false);
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    stack.position.x = innerWidth > 860 ? 3.2 : 0;
+  }
+
+  addEventListener("resize", resize);
+  resize();
+
+  function animate(time) {
+    if (!reduceMotion) {
+      stack.rotation.x = 0.35 + mouseY * 0.4;
+      stack.rotation.y = time * 0.0002 + mouseX;
+      dots.rotation.y = time * 0.00002 + mouseX * 0.3;
+    }
+    stack.position.y = -scrollY * 0.0012;
+    renderer.render(scene, camera);
+    requestAnimationFrame(animate);
+  }
+
+  animate(0);
+})();
