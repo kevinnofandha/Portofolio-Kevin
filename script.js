@@ -11,8 +11,14 @@ const skills = [
 ];
 
 // progress: 0-100
-const projects = [
-  { title: "Operation Ancient Seal", tags: "Game Godot", progress: 40, link: "" },
+const inProgress = [
+  {
+    title: "Operation Ancient Seal",
+    tags: "Game Godot",
+    progress: 40,
+    status: "Coming soon",
+    link: "",
+  },
   {
     title: "Oracle Baseball League",
     tags: "Basis data, JOIN di Oracle APEX",
@@ -30,7 +36,8 @@ const certificates = [
   },
 ];
 
-const MIN_CERT_SLOTS = 3;
+const works = [];
+const MIN_WORK_SLOTS = 1;
 
 const byId = (id) => document.getElementById(id);
 
@@ -49,18 +56,19 @@ const escapeHtml = (text) =>
 
 skills.forEach((skill) => byId("tools").append(createEl("span", "", escapeHtml(skill))));
 
-byId("sProj").textContent = projects.length;
+byId("sWork").textContent = works.length;
+byId("sProj").textContent = inProgress.length;
 byId("sTool").textContent = skills.length;
 byId("sCert").textContent = certificates.length;
 
 const progressBars = [];
 
-projects.forEach((project) => {
+inProgress.forEach((project) => {
   const done = project.progress >= 100;
   const card = createEl(
     "article",
     "card",
-    `<span class="badge ${done ? "done" : ""}">${done ? "Selesai" : "Dalam proses"}</span>
+    `<span class="badge ${done ? "done" : ""}">${project.status || (done ? "Selesai" : "Dalam proses")}</span>
      <h3>${escapeHtml(project.title)}</h3>
      <p class="tag">${escapeHtml(project.tags)}</p>
      <div class="pct"><span>Progres</span><span>${project.progress}%</span></div>
@@ -70,8 +78,31 @@ projects.forEach((project) => {
         : ""),
   );
   progressBars.push({ fill: card.querySelector(".bar span"), value: project.progress, card });
-  byId("projects").append(card);
+  byId("progress").append(card);
 });
+
+works.forEach((work) => {
+  const card = createEl(
+    "article",
+    "card",
+    `<h3>${escapeHtml(work.title)}</h3>
+     <p class="tag">${escapeHtml(work.tags)}</p>` +
+      (work.link
+        ? `<a href="${escapeHtml(work.link)}" target="_blank" rel="noreferrer"><b>Lihat proyek</b></a>`
+        : ""),
+  );
+  byId("works").append(card);
+});
+
+for (let i = works.length; i < MIN_WORK_SLOTS; i++) {
+  byId("works").append(
+    createEl(
+      "div",
+      "card empty",
+      "<strong>Coming soon</strong><span>Proyek akan ditambahkan di sini</span>",
+    ),
+  );
+}
 
 const lightbox = byId("lightbox");
 
@@ -88,16 +119,6 @@ certificates.forEach((cert) => {
   });
   byId("certs").append(button);
 });
-
-for (let i = certificates.length; i < MIN_CERT_SLOTS; i++) {
-  byId("certs").append(
-    createEl(
-      "div",
-      "cert",
-      "<strong>Coming soon</strong><span>Sertifikat akan ditambahkan di sini</span>",
-    ),
-  );
-}
 
 lightbox.addEventListener("click", () => (lightbox.hidden = true));
 document.addEventListener("keydown", (e) => {
@@ -134,11 +155,9 @@ const sectionObserver = new IntersectionObserver(
   { rootMargin: "-45% 0px -50% 0px" },
 );
 
-["home", "alat", "proyek", "sertifikat", "kontak"].forEach((id) =>
+["home", "alat", "dikerjakan", "proyek", "sertifikat", "kontak"].forEach((id) =>
   sectionObserver.observe(byId(id)),
 );
-
-byId("year").textContent = new Date().getFullYear();
 
 (function initScene() {
   if (!window.THREE) return;
